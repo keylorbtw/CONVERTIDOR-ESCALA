@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Conversor de Escalas — Arquitectura & Ingeniería</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7924855195711034" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,400;0,9..144,600;1,9..144,200&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --bg2: #EDEAE3;
+    --bg3: #E4E0D7;
+    --surface: #FFFFFF;
+    --border: rgba(60,50,30,0.12);
+    --border2: rgba(60,50,30,0.22);
+    --text: #1A1612;
+    --text2: #6B6256;
+    --text3: #9E9488;
+    --accent: #2B4D3F;
+    --accent2: #3D6B59;
+    --accent-light: #E8F0EC;
+    --accent-text: #1A3028;
+    --gold: #8B6914;
+    --gold-light: #F5EDD4;
+    --red: #7A2E1A;
+    --red-light: #F5E8E4;
+    --blue: #1A3A5C;
+    --blue-light: #E4EBF3;
+    --purple: #3D2B6B;
+    --purple-light: #EDE8F5;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* GRID DE FONDO */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(60,50,30,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(60,50,30,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  /* HEADER */
+  header {
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border2);
+  }
+  .header-tag {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-tag::before {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 1px;
+    background: var(--text3);
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 200;
+    color: var(--text);
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--text3);
+    letter-spacing: 0.5px;
+  }
+
+  /* SECCIONES */
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .section-title {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* INPUTS */
+  .input-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+  input[type="number"] {
+    height: 44px;
+    padding: 0 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 400;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    width: 160px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+
+  /* TABS DE UNIDADES */
+  .unit-tabs {
+    display: flex;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg2);
+  }
+  .unit-tab {
+    flex: 1;
+    padding: 10px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 400;
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    color: var(--text2);
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .unit-tab:last-child { border-right: none; }
+  .unit-tab:hover:not(.active) { background: var(--bg3); color: var(--text); }
+  .unit-tab.active {
+    background: var(--accent);
+    color: #E8F0EC;
+    font-weight: 500;
+  }
+
+  /* ESCALA PERSONALIZADA */
+  .custom-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--border2);
+    flex-wrap: wrap;
+  }
+  .custom-row label {
+    font-size: 11px;
+    color: var(--text3);
+    white-space: nowrap;
+  }
+  .custom-row input {
+    width: 90px;
+    height: 36px;
+    font-size: 13px;
+  }
+
+  /* OUTPUT HEADER */
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .output-header .section-title { margin-bottom: 0; flex: 1; }
+  .output-header .unit-tabs { flex-shrink: 0; }
+
+  /* TARJETAS DE RESULTADO */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .scale-card {
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+    cursor: default;
+  }
+  .scale-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .scale-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .card-c1 { background: var(--accent-light); }
+  .card-c1::before { background: var(--accent); }
+  .card-c2 { background: var(--gold-light); }
+  .card-c2::before { background: var(--gold); }
+  .card-c3 { background: var(--red-light); }
+  .card-c3::before { background: var(--red); }
+  .card-c4 { background: var(--blue-light); }
+  .card-c4::before { background: var(--blue); }
+  .card-c5 { background: var(--purple-light); }
+  .card-c5::before { background: var(--purple); }
+  .card-cx { background: var(--bg2); }
+  .card-cx::before { background: var(--text3); }
+  .card-lbl { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+  .card-ratio {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .card-val { font-size: 20px; font-weight: 500; color: var(--text); line-height: 1; margin-bottom: 3px; }
+  .card-unit { font-size: 10px; color: var(--text2); }
+
+  /* TABLA */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 520px;
+  }
+  thead tr {
+    background: var(--bg2);
+  }
+  th {
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: 400;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border2);
+  }
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg); }
+  .td-real { color: var(--text3); }
+
+  /* INVERSA */
+  .inv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    margin-top: 1rem;
+  }
+  .inv-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+  .inv-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .inv-val { font-size: 16px; font-weight: 500; color: var(--text); }
+  .inv-unit { font-size: 11px; color: var(--text2); font-weight: 400; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding-top: 2rem;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.5px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .page-wrap { padding: 1.5rem 1rem 3rem; }
+    section { padding: 1.25rem; }
+    input[type="number"] { width: 130px; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header>
+    <p class="header-tag">Herramienta técnica</p>
+    <h1>Conversor de <em>escalas</em></h1>
+    <p class="header-sub">Arquitectura · Ingeniería · Diseño técnico</p>
+  </header>
+
+  <!-- ENTRADA -->
+  <section>
+    <p class="section-title">Medida real</p>
+    <div class="input-row">
+      <div class="field">
+        <label>Valor</label>
+        <input type="number" id="realValue" value="1" min="0" step="any" />
+      </div>
+      <div class="field">
+        <label>Unidad</label>
+        <div class="unit-tabs" id="realUnitTabs">
+          <button class="unit-tab active" data-unit="m">m</button>
+          <button class="unit-tab" data-unit="cm">cm</button>
+          <button class="unit-tab" data-unit="mm">mm</button>
+        </div>
+      </div>
+    </div>
+    <div class="custom-row">
+      <label>Escala personalizada &nbsp;1 :</label>
+      <input type="number" id="customScale" value="75" min="1" step="1" />
+    </div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section>
+    <div class="output-header">
+      <p class="section-title">Medida en plano</p>
+      <div class="unit-tabs" id="outputUnitTabs">
+        <button class="unit-tab" data-unit="m">m</button>
+        <button class="unit-tab active" data-unit="cm">cm</button>
+        <button class="unit-tab" data-unit="mm">mm</button>
+      </div>
+    </div>
+    <div class="cards-grid" id="resultsGrid"></div>
+  </section>
+
+  <!-- INVERSA -->
+  <section>
+    <p class="section-title">Conversión inversa — plano → real</p>
+    <div class="input-row">
+      <div class="field">
+        <label>Medida en plano</label>
+        <input type="number" id="planValue" value="5" min="0" step="any" />
+      </div>
+      <div class="field">
+        <label>Unidad del plano</label>
+        <div class="unit-tabs" id="planUnitTabs">
+          <button class="unit-tab active" data-unit="cm">cm</button>
+          <button class="unit-tab" data-unit="mm">mm</button>
+          <button class="unit-tab" data-unit="m">m</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Resultado en</label>
+        <div class="unit-tabs" id="invOutputUnitTabs">
+          <button class="unit-tab active" data-unit="m">m</button>
+          <button class="unit-tab" data-unit="cm">cm</button>
+          <button class="unit-tab" data-unit="mm">mm</button>
+        </div>
+      </div>
+    </div>
+    <div class="inv-grid" id="inverseGrid"></div>
+  </section>
+
+  <!-- TABLA DE REFERENCIA -->
+  <section>
+    <p class="section-title">Tabla de referencia rápida</p>
+    <div class="table-wrap">
+      <table id="refTable">
+        <thead>
+          <tr>
+            <th id="th-real">Real</th>
+            <th>1:20</th>
+            <th>1:50</th>
+            <th>1:100</th>
+            <th>1:200</th>
+            <th>1:500</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Conversor de escalas arquitectónicas &mdash; Todos los cálculos son en tiempo real
+  </footer>
+</div>
+
+<script>
+const scales = [
+  { ratio: '1:20',  factor: 20,  cls: 'card-c1' },
+  { ratio: '1:50',  factor: 50,  cls: 'card-c2' },
+  { ratio: '1:100', factor: 100, cls: 'card-c3' },
+  { ratio: '1:200', factor: 200, cls: 'card-c4' },
+  { ratio: '1:500', factor: 500, cls: 'card-c5' },
+];
+const toMeters = { m: 1, cm: 0.01, mm: 0.001 };
+const unitLabel = { m: 'm', cm: 'cm', mm: 'mm' };
+
+let realUnit = 'm';
+let outputUnit = 'cm';
+let planUnit = 'cm';
+let invOutputUnit = 'm';
+
+function fromMeters(meters, unit) {
+  return meters / toMeters[unit];
+}
+
+function fmtNum(v) {
+  if (isNaN(v) || !isFinite(v)) return '0';
+  const abs = Math.abs(v);
+  if (abs === 0) return '0';
+  if (abs >= 10000) return v.toFixed(0);
+  if (abs >= 1000)  return v.toFixed(1);
+  if (abs >= 100)   return v.toFixed(2);
+  if (abs >= 10)    return v.toFixed(3);
+  if (abs >= 1)     return v.toFixed(4).replace(/\.?0+$/, '');
+  return v.toFixed(6).replace(/\.?0+$/, '');
+}
+
+function getAllScales() {
+  const cf = parseFloat(document.getElementById('customScale').value) || 100;
+  return [...scales, { ratio: '1:' + cf, factor: cf, cls: 'card-cx', custom: true }];
+}
+
+function getRealMeters() {
+  const v = parseFloat(document.getElementById('realValue').value) || 0;
+  return v * toMeters[realUnit];
+}
+
+function update() {
+  const realMeters = getRealMeters();
+  const allScales = getAllScales();
+
+  // Tarjetas
+  const grid = document.getElementById('resultsGrid');
+  grid.innerHTML = '';
+  allScales.forEach(s => {
+    const planM = realMeters / s.factor;
+    const val = fromMeters(planM, outputUnit);
+    const card = document.createElement('div');
+    card.className = 'scale-card ' + s.cls;
+    card.innerHTML = `
+      <p class="card-lbl">${s.custom ? 'Personalizada' : 'Escala'}</p>
+      <p class="card-ratio">${s.ratio}</p>
+      <p class="card-val">${fmtNum(val)}</p>
+      <p class="card-unit">${unitLabel[outputUnit]} en plano</p>
+    `;
+    grid.appendChild(card);
+  });
+
+  // Inversa
+  const planVal = parseFloat(document.getElementById('planValue').value) || 0;
+  const planMetersIn = planVal * toMeters[planUnit];
+  const invGrid = document.getElementById('inverseGrid');
+  invGrid.innerHTML = '';
+  allScales.forEach(s => {
+    const realM = planMetersIn * s.factor;
+    const val = fromMeters(realM, invOutputUnit);
+    const card = document.createElement('div');
+    card.className = 'inv-card';
+    card.innerHTML = `<p class="inv-label">${s.ratio}</p><p class="inv-val">${fmtNum(val)} <span class="inv-unit">${unitLabel[invOutputUnit]}</span></p>`;
+    invGrid.appendChild(card);
+  });
+
+  // Tabla
+  const tableRows = [0.001, 0.005, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50];
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  document.getElementById('th-real').textContent = 'Real (' + unitLabel[realUnit] + ')';
+  tableRows.forEach(vM => {
+    const realDisp = fromMeters(vM, realUnit);
+    const tr = document.createElement('tr');
+    let html = `<td class="td-real">${fmtNum(realDisp)}</td>`;
+    scales.forEach(s => {
+      const pm = vM / s.factor;
+      const cv = fromMeters(pm, outputUnit);
+      html += `<td>${fmtNum(cv)} ${unitLabel[outputUnit]}</td>`;
+    });
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  });
+}
+
+function bindTabs(id, cb) {
+  document.getElementById(id).querySelectorAll('.unit-tab').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.getElementById(id).querySelectorAll('.unit-tab').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      cb(this.dataset.unit);
+      update();
+    });
+  });
+}
+
+bindTabs('realUnitTabs',      u => realUnit = u);
+bindTabs('outputUnitTabs',    u => outputUnit = u);
+bindTabs('planUnitTabs',      u => planUnit = u);
+bindTabs('invOutputUnitTabs', u => invOutputUnit = u);
+
+document.getElementById('realValue').addEventListener('input', update);
+document.getElementById('planValue').addEventListener('input', update);
+document.getElementById('customScale').addEventListener('input', update);
+
+update();
+</script>
+</body>
+</html>
